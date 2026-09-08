@@ -1,0 +1,120 @@
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Display After Post Content 2.0.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-08-11 00:00+0000\n"
+"PO-Revision-Date: 2026-08-11 00:00+0000\n"
+"Last-Translator: \n"
+"Language-Team: translate@azurecurve.co.uk\n"
+"Language: en_US\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: azurecurve PRD-driven rewrite\n"
+"X-Poedit-Basepath: ..\n"
+"X-Poedit-KeywordsList: __;_e;esc_html__;esc_html_e;esc_attr__;esc_attr_e\n"
+"X-Poedit-SearchPath-0: .\n"
+
+#: includes/functions-menu.php:40 includes/tabs-output.php:21
+msgid "Settings"
+msgstr ""
+
+#: includes/functions-menu.php:54
+msgid "Display After Post Content Settings"
+msgstr ""
+
+#: includes/functions-menu.php:55 includes/tab-settings.php:33
+msgid "Display After Post Content"
+msgstr ""
+
+#: includes/functions-settings.php:33
+msgid "You do not have sufficient permissions to access this page."
+msgstr ""
+
+#: includes/functions-settings.php:61
+msgid "Settings saved."
+msgstr ""
+
+#: includes/functions-settings.php:62
+msgid "Security check failed - please try again."
+msgstr ""
+
+#: includes/functions-settings.php:187
+msgid "You do not have permissions to perform this action."
+msgstr ""
+
+#: includes/tab-instructions.php:19 includes/tabs-output.php:22
+msgid "Instructions"
+msgstr ""
+
+#: includes/tab-instructions.php:21
+msgid "This plugin appends admin-defined content, including HTML and shortcodes, after the post content on single post views."
+msgstr ""
+
+#: includes/tab-instructions.php:24
+msgid "Open the Settings tab and enter the content you want displayed after the post content."
+msgstr ""
+
+#: includes/tab-instructions.php:25
+msgid "Shortcodes are supported, including those from other azurecurve plugins and Contact Form 7."
+msgstr ""
+
+#: includes/tab-instructions.php:26
+msgid "Save the settings and view a single post on the front end to confirm the content appears as expected."
+msgstr ""
+
+#: includes/tab-instructions.php:27
+msgid "Leave the field blank to display nothing after the post content."
+msgstr ""
+
+#: includes/tab-instructions.php:30
+msgid "Where does this content appear?"
+msgstr ""
+
+#: includes/tab-instructions.php:32
+msgid "The configured content is only ever added on single post views - never on feeds, the front page, or archive/listing pages."
+msgstr ""
+
+#: includes/tab-instructions.php:35
+msgid "Multisite networks"
+msgstr ""
+
+#: includes/tab-instructions.php:37
+msgid "Each site on a multisite network manages its own content on this Settings tab. An earlier version of this plugin also offered a network-wide fallback value set from Network Admin, but that setting could never actually be saved due to a bug, so it has been removed rather than kept in a non-working state."
+msgstr ""
+
+#: includes/tab-other-plugins.php:41
+msgid "Other Plugins"
+msgstr ""
+
+#: includes/tab-other-plugins.php:50
+#, php-format
+msgid "%1$s was one of the first plugin developers to start developing for ClassicPress; all plugins are available from %2$s and are integrated with the %3$s plugin for fully integrated, no hassle, updates."
+msgstr ""
+
+#: includes/tab-other-plugins.php:53
+#, php-format
+msgid "Other plugins available from %s, which you are not using, are:"
+msgstr ""
+
+#: includes/tab-settings.php:23
+msgid "Enter the content, including HTML and shortcodes, to be displayed after the post content on single posts. Changes apply immediately after saving."
+msgstr ""
+
+#: includes/tab-settings.php:36
+msgid "The use of shortcodes (including those from other azurecurve plugins and Contact Form 7) is supported. Leave blank to display nothing after the post content."
+msgstr ""
+
+#: includes/tab-settings.php:42
+msgid "Save Settings"
+msgstr ""
+
+#: includes/tabs-output.php:76
+msgid "Support"
+msgstr ""
+
+#: includes/tabs-output.php:85
+msgid "You can help support the development of our free plugins by donating a small amount of money."
+msgstr ""

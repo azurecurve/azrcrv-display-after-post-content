@@ -2,16 +2,16 @@
 /**
  * ------------------------------------------------------------------------------
  * Plugin Name:		Display After Post Content
- * Description:		Allows insertion of content configured through admin panel to be displayed after the post content; works with shortcodes and is multisite compatible.
- * Version:			1.2.6
+ * Description:		Allows admin-defined content, including HTML and shortcodes, to be displayed after the post content.
+ * Version:			2.0.0
  * Requires CP:		1.0
- * Requires PHP:	7.4
+ * Requires PHP:	8.2
  * Author:			azurecurve
  * Author URI:		https://development.azurecurve.co.uk/classicpress-plugins/
  * Plugin URI:		https://development.azurecurve.co.uk/classicpress-plugins/display-after-post-content/
  * Donate link:		https://development.azurecurve.co.uk/support-development/
- * Text Domain:		display-after-post-content
- * Domain Path:		/languages
+ * Text Domain:		azrcrv-dapc
+ * Domain Path:		/assets/languages
  * License:			GPLv2 or later
  * License URI:		http://www.gnu.org/licenses/gpl-2.0.html
  * ------------------------------------------------------------------------------
@@ -22,376 +22,100 @@
  * ------------------------------------------------------------------------------
  */
 
-// Prevent direct access.
-if (!defined('ABSPATH')){
+/**
+ * Declare the Namespace.
+ */
+namespace azurecurve\DisplayAfterPostContent;
+
+/**
+ * Prevent direct access.
+ */
+if ( ! defined( 'ABSPATH' ) ) {
 	die();
 }
 
-// include plugin menu
-require_once(dirname( __FILE__).'/pluginmenu/menu.php');
-add_action('admin_init', 'azrcrv_create_plugin_menu_dapc');
+/**
+ * Define constants.
+ */
+const DEVELOPER_SHORTNAME = 'azurecurve';
+const DEVELOPER_NAME      = DEVELOPER_SHORTNAME . ' | Development';
+const DEVELOPER_RAW_LINK  = 'https://development.azurecurve.co.uk/classicpress-plugins/';
+const DEVELOPER_LINK      = '<a href="' . DEVELOPER_RAW_LINK . '">' . DEVELOPER_NAME . '</a>';
 
-// include update client
-require_once(dirname(__FILE__).'/libraries/updateclient/UpdateClient.class.php');
+const PLUGIN_NAME       = 'Display After Post Content';
+const PLUGIN_SHORT_SLUG = 'display-after-post-content';
+const PLUGIN_SLUG       = 'azrcrv-' . PLUGIN_SHORT_SLUG;
+const PLUGIN_HYPHEN     = 'azrcrv-dapc';
+const PLUGIN_UNDERSCORE = 'azrcrv_dapc';
+const PLUGIN_FILE       = __FILE__;
+
+// Option name under which the "display after post content" setting is stored
+// (see includes/functions-settings.php). Left as the same literal value
+// ('azrcrv-dapc') used by the pre-2.0.0 plugin so upgrading keeps an
+// existing value without any migration step.
+const SETTINGS_OPTION_NAME = PLUGIN_HYPHEN;
 
 /**
- * Setup registration activation hook, actions, filters and shortcodes.
+ * Load the remote update client, which integrates with azurecurve's own
+ * Update Manager server so this plugin updates the same way as the rest of
+ * the azurecurve plugin family.
  *
- * @since 1.0.0
- *
+ * NOTE: per the upgrade PRD, this file is left completely untouched - it
+ * already self-registers via UpdateClient::get_instance() under this same
+ * namespace at the bottom of the file, exactly as it did before this
+ * upgrade.
  */
-// add actions
-add_action('admin_menu', 'azrcrv_dapc_create_admin_menu');
-add_action('admin_post_azrcrv_dapc_save_options', 'azrcrv_dapc_save_options');
-add_action('network_admin_menu', 'azrcrv_dapc_create_network_admin_menu');
-add_action('network_admin_edit_azrcrv_dapc_save_network_options', 'azrcrv_dapc_save_network_options');
-add_action('wp_enqueue_scripts', 'azrcrv_dapc_load_css');
-add_action('plugins_loaded', 'azrcrv_dapc_load_languages');
-
-// add filters
-add_filter('plugin_action_links', 'azrcrv_dapc_add_plugin_action_link', 10, 2);
-add_filter ('the_content', 'azrcrv_dapc_display_after_post_content');
-add_filter('codepotent_update_manager_image_path', 'azrcrv_dapc_custom_image_path');
-add_filter('codepotent_update_manager_image_url', 'azrcrv_dapc_custom_image_url');
-
-// add shortcodes
-add_shortcode('shortcode', 'shortcode_function');
+require_once dirname( PLUGIN_FILE ) . '/libraries/updateclient/UpdateClient.class.php';
 
 /**
- * Load language files.
- *
- * @since 1.0.0
- *
+ * Load activation/deactivation functions.
  */
-function azrcrv_dapc_load_languages() {
-    $plugin_rel_path = basename(dirname(__FILE__)).'/languages';
-    load_plugin_textdomain('display-after-post-content', false, $plugin_rel_path);
-}
+require_once dirname( PLUGIN_FILE ) . '/includes/functions-activation.php';
 
 /**
- * Load CSS.
- *
- * @since 1.0.0
- *
+ * Load settings (per-site "display after post content" value) functions.
  */
-function azrcrv_dapc_load_css(){
-	wp_enqueue_style('azrcrv-dapc', plugins_url('assets/css/style.css', __FILE__), '', '1.0.0');
-}
+require_once dirname( PLUGIN_FILE ) . '/includes/functions-settings.php';
 
 /**
- * Custom plugin image path.
- *
- * @since 1.2.0
- *
+ * Load the filter that actually appends the configured content after the
+ * post content.
  */
-function azrcrv_dapc_custom_image_path($path){
-    if (strpos($path, 'azrcrv-display-after-post-content') !== false){
-        $path = plugin_dir_path(__FILE__).'assets/pluginimages';
-    }
-    return $path;
-}
+require_once dirname( PLUGIN_FILE ) . '/includes/functions-display.php';
 
 /**
- * Custom plugin image url.
- *
- * @since 1.2.0
- *
+ * Load admin menu functions.
  */
-function azrcrv_dapc_custom_image_url($url){
-    if (strpos($url, 'azrcrv-display-after-post-content') !== false){
-        $url = plugin_dir_url(__FILE__).'assets/pluginimages';
-    }
-    return $url;
-}
+require_once dirname( PLUGIN_FILE ) . '/includes/functions-menu.php';
 
 /**
- * Get options including defaults.
- *
- * @since 1.2.0
- *
+ * Load custom plugin icon/banner path functions, used by Update Manager.
  */
-function azrcrv_dapc_get_option($option_name){
- 
-	$defaults = array(
-						'display_after_post_content' => '',
-					);
-
-	$options = get_option($option_name, $defaults);
-
-	$options = wp_parse_args($options, $defaults);
-
-	return $options;
-
-}
+require_once dirname( PLUGIN_FILE ) . '/includes/functions-plugin-images.php';
 
 /**
- * Add plugin action link on plugins page.
- *
- * @since 1.0.0
- *
+ * Load the shared azurecurve cross-plugin menu: populates this plugin's
+ * entry into the shared directory of azurecurve plugins, and (if not
+ * already added by another azurecurve plugin on this site) registers the
+ * shared top-level "azurecurve" admin menu page that lists them all. This
+ * plugin is reachable only via that shared menu, not its own top-level
+ * ClassicPress admin menu page.
  */
-function azrcrv_dapc_add_plugin_action_link($links, $file){
-	static $this_plugin;
-
-	if (!$this_plugin){
-		$this_plugin = plugin_basename(__FILE__);
-	}
-
-	if ($file == $this_plugin){
-		$settings_link = '<a href="'.admin_url('admin.php?page=azrcrv-dapc').'"><img src="'.plugins_url('/pluginmenu/images/logo.svg', __FILE__).'" style="padding-top: 2px; margin-right: -5px; height: 16px; width: 16px;" alt="azurecurve" />'.esc_html__('Settings' ,'display-after-post-content').'</a>';
-		array_unshift($links, $settings_link);
-	}
-
-	return $links;
-}
+require_once dirname( PLUGIN_FILE ) . '/includes/azurecurve-menu-populate.php';
+require_once dirname( PLUGIN_FILE ) . '/includes/azurecurve-menu-display.php';
 
 /**
- * Add to menu.
- *
- * @since 1.0.0
- *
+ * Load admin script/style enqueue functions.
  */
-function azrcrv_dapc_create_admin_menu(){
-	//global $admin_page_hooks;
-	
-	add_submenu_page("azrcrv-plugin-menu"
-						,esc_html__("Display After Post Content Settings", "display-after-post-content")
-						,esc_html__("Display After Post Content", "display-after-post-content")
-						,'manage_options'
-						,'azrcrv-dapc'
-						,'azrcrv_dapc_display_options');
-}
+require_once dirname( PLUGIN_FILE ) . '/includes/functions-scripts.php';
 
 /**
- * Display Settings page.
- *
- * @since 1.0.0
- *
+ * Load language functions.
  */
-function azrcrv_dapc_display_options(){
-	if (!current_user_can('manage_options')){
-        wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'display-after-post-content'));
-    }
-	
-	// Retrieve plugin configuration options from database
-	$options = azrcrv_dapc_get_option('azrcrv-dapc');
-	?>
-	<div id="azrcrv-dapc-general" class="wrap">
-		<fieldset>
-			<h1>
-				<?php
-					echo '<a href="https://development.azurecurve.co.uk/classicpress-plugins/"><img src="'.plugins_url('/pluginmenu/images/logo.svg', __FILE__).'" style="padding-right: 6px; height: 20px; width: 20px;" alt="azurecurve" /></a>';
-					esc_html_e(get_admin_page_title());
-				?>
-			</h1>
-			<?php if(isset($_GET['settings-updated'])){ ?>
-				<div class="notice notice-success is-dismissible">
-					<p><strong><?php esc_html_e('Settings have been saved.', 'display-after-post-content'); ?></strong></p>
-				</div>
-			<?php } ?>
-			<form method="post" action="admin-post.php">
-				<input type="hidden" name="action" value="azrcrv_dapc_save_options" />
-				<input name="page_options" type="hidden" value="display_after_post_content" />
-				
-				<!-- Adding security through hidden referrer field -->
-				<?php wp_nonce_field('azrcrv-dapc', 'azrcrv-dapc-nonce'); ?>
-				<table class="form-table">
-				
-				<tr><td>
-					<p><?php esc_html_e('Enter the content which should be displayed after the post content; if left blank the network setting will be used.', 'display-after-post-content'); ?></p>
-				</td></tr>
-				
-				<tr><td>
-					<textarea name="display_after_post_content" rows="15" cols="50" id="display_after_post_content" class="large-text code"><?php echo esc_textarea(stripslashes($options['display_after_post_content'])) ?></textarea>
-					<p class="description"><?php esc_html_e('The use of shortcodes (including those from other azurecurve plugins and Contact Form 7) is supported', 'display-after-post-content'); ?></em>
-					</p>
-				</td></tr>
-				
-				</table>
-				<input type="submit" value="Save Changes" class="button-primary"/>
-			</form>
-		</fieldset>
-	</div>
-	<?php
-}
+require_once dirname( PLUGIN_FILE ) . '/includes/functions-language.php';
 
 /**
- * Save settings.
- *
- * @since 1.0.0
- *
+ * Load setup of activation/deactivation hooks, actions and filters. This is
+ * required last, since it references functions declared in the files above.
  */
-function azrcrv_dapc_save_options(){
-	// Check that user has proper security level
-	if (!current_user_can('manage_options')){
-		wp_die(esc_html__('You do not have permissions to perform this action', 'display-after-post-content'));
-	}
-	// Check that nonce field created in configuration form is present
-	if (! empty($_POST) && check_admin_referer('azrcrv-dapc', 'azrcrv-dapc-nonce')){
-	
-		// Retrieve original plugin options array
-		$options = get_option('azrcrv-dapc');
-		
-		$allowed = azrcrv_dapc_get_allowed_tags();
-	
-		$option_name = 'display_after_post_content';
-		if (isset($_POST[$option_name])){
-			$options[$option_name] = wp_kses(stripslashes($_POST[$option_name]), $allowed);
-		}
-		
-		// Store updated options array to database
-		update_option('azrcrv-dapc', $options);
-		
-		// Redirect the page to the configuration form that was processed
-		wp_redirect(add_query_arg('page', 'azrcrv-dapc&settings-updated', admin_url('admin.php')));
-		exit;
-	}
-}
-
-/**
- * Get allowed tags.
- *
- * @since 1.0.0
- *
- */
-function azrcrv_dapc_get_allowed_tags() {
-	
-    $allowed_tags = wp_kses_allowed_html();
-	
-    $allowed_tags['table']['class'] = 1;
-    $allowed_tags['table']['style'] = 1;
-    $allowed_tags['tr']['class'] = 1;
-    $allowed_tags['tr']['style'] = 1;
-    $allowed_tags['th']['class'] = 1;
-    $allowed_tags['th']['style'] = 1;
-    $allowed_tags['td']['class'] = 1;
-    $allowed_tags['td']['style'] = 1;
-    $allowed_tags['p']['class'] = 1;
-    $allowed_tags['p']['style'] = 1;
-    $allowed_tags['ul']['class'] = 1;
-    $allowed_tags['ul']['style'] = 1;
-    $allowed_tags['ol']['class'] = 1;
-    $allowed_tags['ol']['style'] = 1;
-    $allowed_tags['li']['class'] = 1;
-    $allowed_tags['li']['style'] = 1;
-	
-    return $allowed_tags;
-}
-
-/**
- * Add to Network menu.
- *
- * @since 1.0.0
- *
- */
-function azrcrv_dapc_create_network_admin_menu(){
-	if (function_exists('is_multisite') && is_multisite()){
-		add_submenu_page(
-						'settings.php'
-						,esc_html__("Display After Post Content Settings", "display-after-post-content")
-						,esc_html__("Display After Post Content", "display-after-post-content")
-						,'manage_network_options'
-						,'azrcrv-dapc'
-						,'azrcrv_dapc_network_settings'
-						);
-	}
-}
-
-/**
- * Display network settings.
- *
- * @since 1.0.0
- *
- */
-function azrcrv_dapc_network_settings(){
-	if(!current_user_can('manage_network_options')) wp_die(esc_html__('You do not have permissions to perform this action', 'display-after-post-content'));
-	$options = get_site_option('azrcrv-dapc');
-
-	?>
-	<div id="azrcrv-dapc-general" class="wrap">
-		<fieldset>
-			<h1>
-				<?php
-					echo '<a href="https://development.azurecurve.co.uk/classicpress-plugins/"><img src="'.plugins_url('/pluginmenu/images/logo.svg', __FILE__).'" style="padding-right: 6px; height: 20px; width: 20px;" alt="azurecurve" /></a>';
-					esc_html_e(get_admin_page_title());
-				?>
-			</h1>
-			<form method="post" action="admin-post.php">
-				<input type="hidden" name="action" value="azrcrv_dapc_save_network_options" />
-				<input name="page_options" type="hidden" value="suffix" />
-				
-				<!-- Adding security through hidden referrer field -->
-				<?php wp_nonce_field('azrcrv-dapc', 'azrcrv-dapc-nonce'); ?>
-				<table class="form-table">
-				<tr><td>
-					<p><?php esc_html_e('Enter the content which should be displayed after the post content.', 'display-after-post-content'); ?></p>
-				</td></tr>
-				<tr><td>
-					<textarea name="display_after_post_content" rows="15" cols="50" id="display_after_post_content" class="large-text code"><?php echo esc_textarea(stripslashes($options['display_after_post_content'])) ?></textarea>
-					<p class="description"><?php esc_html_e('The use of shortcodes (including those from other azurecurve plugins and Contact Form 7) is supported', 'display-after-post-content'); ?></em>
-					</p>
-				</td></tr>
-				</table>
-				<input type="submit" value="<?php esc_html_e('Submit', 'display-after-post-content'); ?>" class="button-primary"/>
-			</form>
-		</fieldset>
-	</div>
-	<?php
-}
-
-/**
- * Save network settings.
- *
- * @since 1.0.0
- *
- */
-function azrcrv_dapc_save_network_options(){     
-	if(!current_user_can('manage_network_options')){
-		wp_die(esc_html__('You do not have permissions to perform this action', 'display-after-post-content'));
-	}
-	
-	if (! empty($_POST) && check_admin_referer('azrcrv-dapc', 'azrcrv-dapc-nonce')){
-		// Retrieve original plugin options array
-		$options = get_site_option('azrcrv-dapc');
-		
-		$allowed = azrcrv_dapc_get_allowed_tags();
-	
-		$option_name = 'display_after_post_content';
-		if (isset($_POST[$option_name])){
-			$options[$option_name] = wp_kses(stripslashes($_POST[$option_name]), $allowed);
-		}
-		
-		update_site_option('azrcrv-dapc', $options);
-
-		wp_redirect(network_admin_url('settings.php?page=azrcrv-dapc&settings-updated'));
-		exit;  
-	}
-}
-
-/**
- * Display after post content.
- *
- * @since 1.0.0
- *
- */
-function azrcrv_dapc_display_after_post_content($content){
-	if(!is_feed() && !is_home() && is_single()){
-			$options = azrcrv_dapc_get_option('azrcrv-dapc');
-			
-			$display_after_post_content = '';
-			if (strlen($options['display_after_post_content']) > 0){
-				$display_after_post_content = stripslashes($options['display_after_post_content']);
-			}else{
-				$network_options = get_site_option('display_after_post_content');
-				if ( $network_options and strlen($network_options['display_after_post_content']) > 0){
-					$display_after_post_content = stripslashes($network_options['display_after_post_content']);
-				}
-			}
-			if (strlen($display_after_post_content) > 0){
-				$content .= "<div class='azc_dapc'>".$display_after_post_content."</div>";
-			}
-	}
-	return $content;
-}
-
-?>
+require_once dirname( PLUGIN_FILE ) . '/includes/setup.php';
